@@ -4,86 +4,109 @@
 
 BUILD_DIR = build
 INCLUDE_DIR = include
+KERNEL_LIBS = libnl-genl-3.0
 SRC_DIR = src
+MACROS_FILE = $(BUILD_DIR)/macros
 
 #######################################
 # Build-time program parameters
 #######################################
 
 # Colors
-GOOD_CONNECTION_QUALITY_COLOR ?= \#FFFFFF
+HIGH_CONNECTION_QUALITY_COLOR ?= \#FFFFFF
 MEDIUM_CONNECTION_QUALITY_COLOR ?= \#AAAAAA
-BAD_CONNECTION_QUALITY_COLOR ?= \#555555
+LOW_CONNECTION_QUALITY_COLOR ?= \#555555
 INACTIVE_CONNECTION_COLOR ?= \#000000
 
-# Connection quality thresholds
-GOOD_CONNECTION_QUALITY_THRESHOLD ?= 65.0
-MEDIUM_CONNECTION_QUALITY_THRESHOLD ?= 30.0
-
 # Text style
-LABEL_SEPARATOR ?=
 PANGO_PROPS ?=
 
 #######################################
 # Build flags
 #######################################
 
-vpath %.h $(INCLUDE_DIR)
-vpath %.o $(BUILD_DIR)
-vpath %.c $(SRC_DIR)
-
-MACROS += -D'GOOD_CONNECTION_QUALITY_COLOR="$(GOOD_CONNECTION_QUALITY_COLOR)"' \
+BEAR_ARGS ?=
+CFLAGS ?=
+MACROS += -D'HIGH_CONNECTION_QUALITY_COLOR="$(HIGH_CONNECTION_QUALITY_COLOR)"' \
     -D'MEDIUM_CONNECTION_QUALITY_COLOR="$(MEDIUM_CONNECTION_QUALITY_COLOR)"' \
-    -D'BAD_CONNECTION_QUALITY_COLOR="$(BAD_CONNECTION_QUALITY_COLOR)"' \
+    -D'LOW_CONNECTION_QUALITY_COLOR="$(LOW_CONNECTION_QUALITY_COLOR)"' \
     -D'INACTIVE_CONNECTION_COLOR="$(INACTIVE_CONNECTION_COLOR)"' \
-    -D'GOOD_CONNECTION_QUALITY_THRESHOLD=$(GOOD_CONNECTION_QUALITY_THRESHOLD)' \
-    -D'MEDIUM_CONNECTION_QUALITY_THRESHOLD=$(MEDIUM_CONNECTION_QUALITY_THRESHOLD)' \
-    -D'LABEL_SEPARATOR="$(LABEL_SEPARATOR)"' \
     -D'PANGO_PROPS="$(PANGO_PROPS)"'
 
 ifdef CABLE_LABEL
     MACROS += -D'CABLE_LABEL="$(CABLE_LABEL)"'
+    BEAR_ARGS += CABLE_LABEL="$(CABLE_LABEL)"
 endif
 ifdef WIRELESS_LABEL
     MACROS += -D'WIRELESS_LABEL="$(WIRELESS_LABEL)"'
+    BEAR_ARGS += WIRELESS_LABEL="$(WIRELESS_LABEL)"
+endif
+ifdef LABEL_SEPARATOR
+	MACROS += -D'LABEL_SEPARATOR="$(LABEL_SEPARATOR)"'
+    BEAR_ARGS += LABEL_SEPARATOR="$(LABEL_SEPARATOR)"
 endif
 ifeq ('$(DISPLAY_SERVER)', 'wayland')
     MACROS += -DSWAYBAR
+    BEAR_ARGS += DISPLAY_SERVER="$(DISPLAY_SERVER)"
+endif
+ifdef DEBUG
+	MACROS += -DDEBUG
+	BEAR_ARGS += DEBUG=1
+	CFLAGS += --debug
+else
+	MACROS += -DNDEBUG
+	CFLAGS += -O3
 endif
 
-CFLAGS = -g -Wall -Werror -O2 $(MACROS)
-CPPFLAGS = -I$(INCLUDE_DIR)
-LDFLAGS =
-LDLIBS =
+ifneq ($(file < $(MACROS_FILE)),$(MACROS))
+$(shell mkdir --parents '$(BUILD_DIR)')
+$(file > $(MACROS_FILE),$(MACROS))
+endif
+
+CFLAGS += --all-warnings -Werror $(MACROS) --include-directory=$(INCLUDE_DIR) \
+	$(shell pkg-config --cflags $(KERNEL_LIBS))
+LDFLAGS = $(shell pkg-config --libs $(KERNEL_LIBS))
 
 #######################################
 # Target variables
 #######################################
 
-OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,\
-	$(wildcard $(SRC_DIR)/*.c))
+CLANG_COMPILE_COMMANDS = compile_commands.json
 EXEC = network-status
 
 #######################################
 # Targets
 #######################################
 
-.PHONY: clean clear
+.PHONY : clean clear
 
-$(EXEC) : $(OBJECTS)
+default : $(EXEC) | $(CLANG_COMPILE_COMMANDS)
 
-$(OBJECTS) : $(BUILD_DIR)/%.o : %.c | $(BUILD_DIR)
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) $< -o $@
+$(EXEC) : $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(wildcard $(SRC_DIR)/*.c))
+	$(CC) --output=$@ $^ $(LDFLAGS)
+
+# Prerequisites defined in $(BUILD_DIR)/%.d, included below
+$(BUILD_DIR)/%.o : $(MACROS_FILE) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) --compile --output=$@ $(SRC_DIR)/$(*F).c
+
+-include $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.d,$(wildcard $(SRC_DIR)/*.c))
+$(BUILD_DIR)/%.d : $(SRC_DIR)/%.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) --user-dependencies -MF $@ -MT $(BUILD_DIR)/$(*F).o $<
+
+$(CLANG_COMPILE_COMMANDS) :
+	bear -- $(MAKE) $(EXEC) $(BEAR_ARGS)
+
+$(MACROS_FILE) : | $(BUILD_DIR)
+	true
 
 $(BUILD_DIR) :
 	mkdir --parents $(BUILD_DIR)
 
 clean :
-	$(RM) $(OBJECTS)
+	$(RM) $(BUILD_DIR)/*.d $(BUILD_DIR)/*.o $(CLANG_COMPILE_COMMANDS)
 
 clear : clean
 	$(RM) --recursive $(BUILD_DIR) $(EXEC)
 
 install : $(EXEC)
-	install --directory $(PREFIX)
-	install --mode 755 $< $(PREFIX)/$<
+	install -D --mode 755 --target-directory $(PREFIX) $<

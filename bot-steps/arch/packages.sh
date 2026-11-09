@@ -82,8 +82,8 @@ fi
 #######################################
 
 print_info 'Install CLI packages shared across all machines'
-sudo --user "$USER_NAME" yay -S --needed autoconf automake bat bind cmake \
-    cmatrix cowsay curl debugedit devbox-bin dkms dos2unix eza fasd \
+sudo --user "$USER_NAME" yay -S --needed autoconf automake bat bear bind \
+    cmake cmatrix cowsay curl debugedit devbox-bin dkms dos2unix eza fasd \
     fortune-mod fzf gcc git-secret gnupg htop jq lua luacheck luarocks man \
     mercurial mmv moreutils multi-git-status myrepos nfs-utils nyancat \
     otf-ipafont pacman-contrib passt pkgfile playerctl podman-compose \

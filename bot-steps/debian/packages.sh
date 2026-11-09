@@ -76,17 +76,17 @@ fi
 
 print_info 'Install CLI packages shared across all machines'
 apt-get install --no-install-recommends apt-transport-https autoconf automake \
-    bat bluez buildah build-essential cmake cmatrix cowsay curl dbus-x11 dkms \
-    dos2unix firmware-linux-free fonts-dejavu fonts-freefont-otf fonts-nanum \
-    fortune fzf g++ gdb git git-secret gnome-keyring-pkcs11 gvfs-backends \
-    htop hunspell hunspell-en-us hunspell-it jq libbz2-dev liblzma-dev \
-    libncurses-dev libnotify-bin libpam-gnome-keyring libreadline-dev \
-    libsecret-1-dev libspa-0.2-libcamera libsqlite3-dev libssl-dev \
-    linux-doc-7.2 linux-headers-amd64 lua5.4 make mate-polkit mmv mgitstatus \
-    moreutils nfs-common nix nyancat p7zip passt pipewire-audio pipewire-jack \
-    playerctl podman-docker pycodestyle python3 python3-pip rar rustup \
-    shellcheck sl systemd-cron systemd-tpm thunar-archive-plugin tk-dev \
-    uidmap uni2ascii unrar vim yad zip
+    bat bear bluez buildah build-essential cmake cmatrix cowsay curl dbus-x11 \
+    dkms dos2unix firmware-linux-free fonts-dejavu fonts-freefont-otf \
+    fonts-nanum fortune fzf g++ gdb git git-secret gnome-keyring-pkcs11 \
+    gvfs-backends htop hunspell hunspell-en-us hunspell-it jq libbz2-dev \
+    liblzma-dev libncurses-dev libnotify-bin libpam-gnome-keyring \
+    libreadline-dev libsecret-1-dev libspa-0.2-libcamera libsqlite3-dev \
+    libssl-dev linux-doc-7.2 linux-headers-amd64 lua5.4 make mate-polkit mmv \
+    mgitstatus moreutils nfs-common nix nyancat p7zip passt pipewire-audio \
+    pipewire-jack playerctl podman-docker pycodestyle python3 python3-pip rar \
+    rustup shellcheck sl systemd-cron systemd-tpm thunar-archive-plugin \
+    tk-dev uidmap uni2ascii unrar vim yad zip
 
 # Installation
 # shellcheck disable=2039

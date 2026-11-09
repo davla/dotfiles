@@ -64,18 +64,19 @@ actions:
     i3blocks_network-status: |
       case "$DISTRO" in
           'arch')
-              pacman -S --needed dash base-devel
+              pacman -S --needed dash base-devel bear
               ;;
 
           'debian')
-              apt-get install --no-install-recommends build-essential
+              apt-get install --no-install-recommends bear build-essential \
+                  libnl-genl-3-dev
               ;;
       esac
-      make --directory '{{@@ _dotfile_abs_dst @@}}' \
+      make --directory '{{@@ _dotfile_abs_src @@}}' \
           PREFIX='{{@@ i3blocklets_install_path @@}}' \
-          GOOD_CONNECTION_QUALITY_COLOR='{{@@ dark_theme_color @@}}' \
+          HIGH_CONNECTION_QUALITY_COLOR='{{@@ dark_theme_color @@}}' \
           MEDIUM_CONNECTION_QUALITY_COLOR='{{@@ main_theme_color @@}}' \
-          BAD_CONNECTION_QUALITY_COLOR='{{@@ light_theme_color @@}}' \
+          LOW_CONNECTION_QUALITY_COLOR='{{@@ light_theme_color @@}}' \
           INACTIVE_CONNECTION_COLOR='{{@@ i3bar_inactive_color @@}}' \
           CABLE_LABEL='󱎔' \
           WIRELESS_LABEL='󰤨' \
@@ -195,17 +196,24 @@ dotfiles:
     - keyindicator2
   d_i3blocks_network-status:
     src: usr/local/src/i3blocks/network-status
-    dst: /usr/local/src/i3blocks/network-status
+    # Empty dst as the installed dotfile is the result of source compilation
+    dst:
     actions:
     - i3blocks_network-status
     cmpignore:
-    - '*.o'
+    - .cache
+    - build
+    - compile_commands.json
     - network-status
     instignore:
-    - '*.o'
+    - .cache
+    - build
+    - compile_commands.json
     - network-status
     upignore:
-    - '*.o'
+    - .cache
+    - build
+    - compile_commands.json
     - network-status
   d_myrepos-lib:
     src: usr/local/share/mr

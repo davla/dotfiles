@@ -1,0 +1,13 @@
+{
+  "preferences": {
+    "overviewStyle": "cards",
+    "showTrayIcon": false,
+    "syncKubeconfigEntries": [
+      {
+        "filePath": "{{@@ xdg_config('kube') @@}}",
+        "type": "folder"
+      }
+    ],
+    "theme": "ayu"
+  }
+}

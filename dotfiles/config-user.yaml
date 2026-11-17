@@ -112,9 +112,6 @@ dotfiles:
     dst: '{{@@ xdg_config("bat") @@}}'
     actions:
     - bat-theme
-  d_desktop-directories:
-    src: local/share/desktop-directories
-    dst: '{{@@ xdg_data("desktop-directories") @@}}'
   d_claude:
     src: config/claude
     dst: '{{@@ xdg_config("claude") @@}}'
@@ -129,6 +126,9 @@ dotfiles:
   d_clipcat:
     src: config/clipcat
     dst: '{{@@ xdg_config("clipcat") @@}}'
+  d_desktop-directories:
+    src: local/share/desktop-directories
+    dst: '{{@@ xdg_data("desktop-directories") @@}}'
   d_git:
     src: config/git
     dst: '{{@@ xdg_config("git") @@}}'
@@ -257,6 +257,10 @@ dotfiles:
   f_fonts.conf:
     src: config/fontconfig/fonts.conf
     dst: '{{@@ xdg_config("fontconfig/fonts.conf") @@}}'
+  f_freelens_lens-user-store.json:
+    src: config/Freelens/lens-user-store.json
+    dst: '{{@@ xdg_config("Freelens/lens-user-store.json") @@}}'
+    trans_install: merge_json
   f_fzf_config:
     src: config/fzf/config
     dst: '{{@@ xdg_config("fzf/config") @@}}'
@@ -605,6 +609,7 @@ profiles:
 trans_install:
   # This transformation merges a JSON dotfile with what's currently installed
   # on disk.
+  # It doesn't merge arrays, favoring the JSON dotfile over what's on disk.
   merge_json: >-
     jq --slurp --sort-keys '.[0] * .[1]'
     '{{@@ _dotfile_abs_dst @@}}' '{0}' > '{1}'

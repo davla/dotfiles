@@ -33,8 +33,8 @@ GITHUB_REPO="$1"
 # Main
 ########################################
 
+RELEASE_ASSET_NAME="*secretservice*linux*$(cpu_arch 'amd64')"
 log_debug 'Download and install Docker credentials SecretService...'
-cpu_arch 'amd64' | xargs -I '{}' gh --repo "$GITHUB_REPO" release download \
-    "$RELEASE_TAG" --output - --pattern '*secretservice*linux*{}' \
-        > "$EXEC_PATH"
+gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" --clobber \
+    --output "$EXEC_PATH" --pattern "$RELEASE_ASSET_NAME"
 chmod +x "$EXEC_PATH"

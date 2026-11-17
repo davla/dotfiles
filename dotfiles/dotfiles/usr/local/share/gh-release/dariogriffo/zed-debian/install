@@ -28,7 +28,7 @@ RELEASE_TAG="$2"
 # Main
 ########################################
 
-DEB_GLOB="$(cpu_arch 'amd64' | xargs printf '*%s.deb')"
+DEB_GLOB="*$(cpu_arch 'amd64').deb"
 install_github_release_deb "$GITHUB_REPO" "$RELEASE_TAG" "$DEB_GLOB"
 
 log_debug 'Alias zeditor to zed'

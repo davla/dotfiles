@@ -39,3 +39,6 @@ log_debug 'Download and install yq...'
 gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" \
     --pattern "$RELEASE_ASSET_NAME" --output "$EXEC_PATH" --clobber
 chmod +x "$EXEC_PATH"
+
+yq completion bash | install_bash_completion "$GITHUB_REPO"
+yq completion zsh | install_zsh_completion "$GITHUB_REPO"

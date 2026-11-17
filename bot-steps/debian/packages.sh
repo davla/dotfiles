@@ -86,7 +86,7 @@ apt-get install --no-install-recommends apt-transport-https autoconf automake \
     moreutils nfs-common nix nyancat p7zip passt pipewire-audio pipewire-jack \
     playerctl podman-docker pycodestyle python3 python3-pip rar rustup \
     shellcheck sl systemd-cron systemd-tpm thunar-archive-plugin tk-dev \
-    uidmap uni2ascii unrar vim yad zip
+    uidmap uni2ascii unrar uuid-runtime vim yad zip
 
 # Installation
 # shellcheck disable=2039
@@ -104,10 +104,10 @@ case "$MACHINE" in
     'work')
         print_info "Install CLI packages for $MACHINE"
         apt-get install --no-install-recommends 1password-cli amd64-microcode \
-            awscli bats bats-assert bats-files catatonit claude-code crane \
+            awscli bats bats-assert bats-file catatonit claude-code crane \
             docker-buildx-plugin docker-compose-plugin gradle helm i3lock \
             libvulkan1 kind kubectl mesa-vulkan-drivers mkcert nodejs npm \
-            pritunl-client qemu-user-binfmt tofu wireguard xss-lock
+            pritunl-client qemu-user-binfmt tofu wireguard xss-lock xxd
         ;;
 esac
 
@@ -174,10 +174,9 @@ if [ "$MACHINE" = 'work' ]; then
     # 'docker builx' is rerouted to the docker-builx CLI plugin by my custom
     # shim, which should already be available at this point.
     sudo --user "$USER_NAME" sh -c '
-        docker buildx inspect podman > /dev/null 2>&1 || {
-            docker buildx create --name podman --driver docker-container --use
-            docker buildx inspect --bootstrap
-        }
+        docker buildx inspect podman > /dev/null 2>&1 ||
+            docker buildx create --bootstrap --driver docker-container \
+                --name podman --use
     '
 
     pritunl-client list --json \

@@ -19,9 +19,9 @@
     "favorite_models": [],
     "flexible": false,
     "model_parameters": [],
-    {%@@+ if with_agent -@@%}
-        "terminal_init_command": "exec claude --continue",
-    {%@@- endif +@@%}
+    {%@@ if with_agent @@%}
+    "terminal_init_command": "exec claude --continue",
+    {%@@ endif @@%}
     "thinking_display": "always_collapsed",
     "threads_sidebar": { "position": "right" },
   },
@@ -40,7 +40,6 @@
   "agent_ui_font_size": 18.0,
   "auto_indent_on_paste": false,
   "auto_install_extensions": {
-    "bats": true,
     "desktop": true,
     "docker-compose": true,
     "dockerfile": true,
@@ -48,17 +47,26 @@
     "emoji-completions": true,
     "env": true,
     "git-firefly": true,
-    "helm": true,
+    "github-actions": true,
     "html": true,
     "ini": true,
     "jinja2": true,
-    "kotlin": true,
     "lua": true,
     "make": true,
-    "opentofu": true,
+    "sql": true,
+    "ssh-config": true,
     "symbols": true,
     "toml": true,
     "xml": true,
+    {%@@ if env['MACHINE'] == 'work' @@%}
+    "astro": true,
+    "bats": true,
+    "codeowners": true,
+    "helm": true,
+    "hocon": true,
+    "kotlin": true,
+    "opentofu": true,
+    {%@@ endif @@%}
   },
   "auto_update": false,
   "autosave": "on_focus_change",
@@ -98,6 +106,16 @@
   "ensure_final_newline_on_save": false,
   "excerpt_context_lines": 5,
   "expand_excerpt_lines": 10,
+  {%@@ if env['MACHINE'] == 'work' @@%}
+  "file_types": {
+    "Helm": [
+      "**/chart*/*.yml",
+      "**/chart*/*.yaml",
+      "**/chart*/**/*.yml",
+      "**/chart*/**/*.yaml"
+    ],
+  },
+  {%@@ endif @@%}
   "format_on_save": "on",
   "git": { "inline_blame": { "enabled": false } },
   "git_panel": {
@@ -122,8 +140,25 @@
   "inlay_hints": { "show_type_hints": true },
   "inline_code_actions": false,
   "languages": {
+    "Helm": {
+      "hard_tabs": false,
+      "tab_size": 2
+    },
     "YAML": { "formatter": "none" },
   },
+  {%@@ if env['MACHINE'] == 'work' @@%}
+  "lsp": {
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "schemas": {
+            "https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/argoproj.io/applicationset_v1alpha1.json": ".argocd/bootstrap/*.yaml",
+          },
+        },
+      },
+    },
+  },
+  {%@@ endif @@%}
   "lsp_document_colors": "none",
   "lsp_results_location": "picker",
   "markdown_preview": {
@@ -157,6 +192,7 @@
     "indent_size": 30.0,
   },
   "proxy": "",
+  "restore_on_startup": "empty_tab",
   "scrollbar": { "show": "auto" },
   "search": { "button": false },
   "seed_search_query_from_cursor": "selection",

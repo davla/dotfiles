@@ -40,6 +40,7 @@
   "agent_ui_font_size": 18.0,
   "auto_indent_on_paste": false,
   "auto_install_extensions": {
+    "astro": true,
     "bats": true,
     "desktop": true,
     "docker-compose": true,
@@ -56,6 +57,7 @@
     "lua": true,
     "make": true,
     "opentofu": true,
+    "sql": true,
     "symbols": true,
     "toml": true,
     "xml": true,
@@ -98,6 +100,12 @@
   "ensure_final_newline_on_save": false,
   "excerpt_context_lines": 5,
   "expand_excerpt_lines": 10,
+  "file_types": {
+    "Helm": [
+      "**/chart/*.ya?ml",
+      "**/chart/**/*.ya?ml"
+    ],
+  },
   "format_on_save": "on",
   "git": { "inline_blame": { "enabled": false } },
   "git_panel": {

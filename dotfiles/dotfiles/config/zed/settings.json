@@ -20,7 +20,12 @@
     "flexible": false,
     "model_parameters": [],
     {%@@+ if with_agent -@@%}
-        "terminal_init_command": "claude --continue",
+        {%@@- set new_continue_picker = [
+          "printf 'continue --continue\\\\nnew\\\\n'",
+              "| timeout --foreground 60s",
+                  "fzf --accept-nth 2 --no-preview --with-nth 1",
+        ] | join(" ") -@@%}
+        "terminal_init_command": "exec claude $({{@@ new_continue_picker @@}})",
     {%@@- endif +@@%}
     "thinking_display": "always_collapsed",
     "threads_sidebar": { "position": "right" },
@@ -40,6 +45,7 @@
   "agent_ui_font_size": 18.0,
   "auto_indent_on_paste": false,
   "auto_install_extensions": {
+    "astro": true,
     "bats": true,
     "desktop": true,
     "docker-compose": true,
@@ -49,6 +55,7 @@
     "env": true,
     "git-firefly": true,
     "helm": true,
+    "hocon": true,
     "html": true,
     "ini": true,
     "jinja2": true,
@@ -56,6 +63,7 @@
     "lua": true,
     "make": true,
     "opentofu": true,
+    "sql": true,
     "symbols": true,
     "toml": true,
     "xml": true,
@@ -98,6 +106,12 @@
   "ensure_final_newline_on_save": false,
   "excerpt_context_lines": 5,
   "expand_excerpt_lines": 10,
+  "file_types": {
+    "Helm": [
+      "**/chart*/*.ya?ml",
+      "**/chart*/**/*.ya?ml"
+    ],
+  },
   "format_on_save": "on",
   "git": { "inline_blame": { "enabled": false } },
   "git_panel": {
@@ -122,6 +136,10 @@
   "inlay_hints": { "show_type_hints": true },
   "inline_code_actions": false,
   "languages": {
+    "Helm": {
+      "hard_tabs": false,
+      "tab_size": 2
+    },
     "YAML": { "formatter": "none" },
   },
   "lsp_document_colors": "none",

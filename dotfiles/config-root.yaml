@@ -83,6 +83,12 @@ actions:
           PANGO_PROPS='size=\"140%\" font_weight=\"bold\"' \
           clean install
 
+    # This action applies the timezone settings.
+    # '{0}' is the dotfile src, which contains the timezone for the system
+    # commands. The dotfile dst is empty, as it doesn't actually need to be
+    # written to the filesystem.
+    localtime: xargs timedatectl set-timezone < '{0}'
+
     # This action installs the packages providing the commands used in the root
     # mrconfig file
     mrconfig: |-
@@ -119,25 +125,6 @@ actions:
     systemd-enable: |-
       basename '{{@@ _dotfile_abs_dst @@}}' '.service' \
           | xargs systemctl enable --now
-
-    # This action applies the timezone settings.
-    # In Debian, non-interactive mode in dpkg-reconfigure needs both
-    # /etc/timezone and /etc/localtime in place to work. /etc/timezone is the
-    # dotfile itself ({0} here), while /etc/localtime is set according to the
-    # Debian wiki: https://wiki.debian.org/TimeZoneChanges
-    timezone: |-
-      case "$DISTRO" in
-          'arch')
-              xargs timedatectl set-timezone < '{0}'
-              rm '{0}'
-              ;;
-
-          'debian')
-              xargs -I '@' ln --force --symbolic '/usr/share/zoneinfo/@' \
-                  /etc/localtime < '{0}'
-              dpkg-reconfigure --frontend noninteractive tzdata
-              ;;
-      esac
 
     # This action creates the hid group used in udev rules
     udev-hid: groupadd --force --system hid
@@ -310,6 +297,12 @@ dotfiles:
   f_keyboard:
     src: etc/default/keyboard
     dst: /etc/default/keyboard
+  f_localtime:
+    src: etc/localtime
+    # Empty dst, as the dotfile's content are used to run system commands
+    dst:
+    actions:
+    - localtime '{{@@ _dotfile_abs_src @@}}'
   f_logind.conf.d_lid-switch.conf:
     src: etc/systemd/logind.conf.d/lid-switch.conf
     dst: /etc/systemd/logind.conf.d/lid-switch.conf
@@ -322,9 +315,6 @@ dotfiles:
   f_local_bin_nordvpn-config:
     src: usr/local/bin/nordvpn-config
     dst: /usr/local/bin/nordvpn-config
-  f_locale:
-    src: etc/default/locale
-    dst: /etc/default/locale
   f_locale.conf:
     src: etc/locale.conf
     dst: /etc/locale.conf
@@ -417,11 +407,6 @@ dotfiles:
   f_temp-throttle.service.d_override.conf:
     src: etc/systemd/system/temp-throttle.service.d/override.conf
     dst: /etc/systemd/system/temp-throttle.service.d/override.conf
-  f_timezone:
-    src: etc/timezone
-    dst: /etc/timezone
-    actions:
-    - timezone '{{@@ _dotfile_abs_dst @@}}'
   f_tofu_bash_completion:
     src: usr/local/share/bash-completion/completions/tofu
     dst: /usr/local/share/bash-completion/completions/tofu
@@ -620,13 +605,14 @@ profiles:
   # locales
   system-tweaks:
     dotfiles:
+    - f_locale.conf
+    - f_timezone
     - f_sudo_custom
     include:
     - system-tweaks-{{@@ display_server @@}}
     import:
     - yaml/dotfiles/all-distros/{{@@ env['MACHINE'] @@}}/{{@@ user @@}}/system-tweaks.yaml:optional
     - yaml/dotfiles/{@@ env['DISTRO'] @@}}/all-machines/{{@@ user @@}}/system-tweaks.yaml:optional
-    - yaml/dotfiles/{{@@ env['DISTRO'] @@}}/all-machines/{{@@ user @@}}/locales.yaml
     actions:
     - locales
 

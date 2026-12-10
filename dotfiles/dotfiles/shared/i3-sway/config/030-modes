@@ -29,9 +29,9 @@
 set $playback_prev active-playerctl previous
 set $playback_next active-playerctl next
 set $playback_toggle active-playerctl play-pause
-set $volume_down volume -ne 1000 down 5
-set $volume_up volume -ne 1000 -x 100 up 5
-set $volume_mute volume -ne 1000 mute
+set $volume_down volume -n -e 1000 down 5
+set $volume_up volume -n -e 1000 up 5
+set $volume_mute volume -n -e 1000 mute
 
 # Playback
 bindsym XF86AudioPrev exec --no-startup-id $playback_prev

@@ -22,7 +22,8 @@ set -e
 # Variables
 ########################################
 
-DST_DIR='/usr/local/bin'
+BIN_ALIAS='/usr/local/bin/volume'
+SRC_DIR='/usr/local/lib/i3-volume'
 SRC_EXEC='volume'
 
 ########################################
@@ -37,8 +38,14 @@ RELEASE_TAG="$2"
 ########################################
 
 log_debug 'Download and install i3-volume...'
+mkdir --parents "$SRC_DIR"
 gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" --archive 'tar.gz' \
         --output - \
-    | tar --extract --gzip --directory "$DST_DIR" --strip-components 1 \
-        --wildcards "*/$SRC_EXEC"
-chmod +x "$DST_DIR/$SRC_EXEC"
+    | tar --extract --gzip --directory "$SRC_DIR" --strip-components 1 \
+        --wildcards "*/lib/*.sh" "*/plugins/notify/*" "*/$SRC_EXEC"
+chmod +x "$SRC_DIR/$SRC_EXEC"
+
+log_debug 'Install i3-volume docs...'
+
+log_debug "Alias i3-volume to $BIN_ALIAS..."
+ln --symbolic --force "$SRC_DIR/$SRC_EXEC" "$BIN_ALIAS"

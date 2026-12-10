@@ -1,8 +1,0 @@
-%YAML 1.2
----
-# This dotfiles file lists the dotfiles related to localization on an Arch
-# system.
-
-dotfiles:
-- f_locale.conf
-- f_timezone

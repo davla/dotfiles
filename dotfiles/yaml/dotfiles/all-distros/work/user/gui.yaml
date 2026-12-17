@@ -1,0 +1,7 @@
+%YAML 1.2
+---
+# This dotfiles file lists the dotfiles to be used for the gui profile for my
+# work machine for unprivileged users.
+
+dotfiles:
+- f_freelens_lens-user-store.json

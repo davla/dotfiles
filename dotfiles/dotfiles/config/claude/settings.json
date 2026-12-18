@@ -23,6 +23,11 @@
     }
   },
   "model": "sonnet",
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 250000
+    }
+  },
   "statusLine": {
     "type": "command",
     "command": "sh $CLAUDE_CONFIG_DIR/statusline.sh"

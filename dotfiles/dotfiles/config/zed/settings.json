@@ -20,7 +20,7 @@
     "flexible": false,
     "model_parameters": [],
     {%@@ if with_agent @@%}
-    "terminal_init_command": "exec claude --continue",
+    "terminal_init_command": "claude --continue || claude",
     {%@@ endif @@%}
     "thinking_display": "always_collapsed",
     "threads_sidebar": { "position": "right" },

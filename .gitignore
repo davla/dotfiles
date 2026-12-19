@@ -236,6 +236,7 @@ zsdoc/data
 
 # Encrypted files
 dotfiles/dotfiles/code/mrconfig.work
+dotfiles/dotfiles/config/containers/auth.work.json
 dotfiles/dotfiles/config/i3/*-work
 dotfiles/dotfiles/config/mr/mrtrust.work.user
 dotfiles/dotfiles/etc/security/pam_env.conf.work

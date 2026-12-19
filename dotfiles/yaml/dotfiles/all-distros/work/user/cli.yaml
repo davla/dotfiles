@@ -8,3 +8,4 @@ dotfiles:
 - f_claude.json
 - f_claude_settings.json
 - f_containers_auth.json
+- f_containers_auth.machine.json

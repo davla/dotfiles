@@ -243,6 +243,10 @@ dotfiles:
     src: config/containers/auth.json
     dst: '{{@@ xdg_config("containers/auth.json") @@}}'
     trans_install: merge_json
+  f_containers_auth.machine.json:
+    src: config/containers/auth.{{@@ env['MACHINE'] @@}}.json
+    dst: '{{@@ xdg_config("containers/auth.json") @@}}'
+    trans_install: merge_json
   f_dunstrc:
     src: config/dunst/dunstrc
     dst: '{{@@ xdg_config("dunst/dunstrc") @@}}'
@@ -611,8 +615,14 @@ trans_install:
   # on disk.
   # It doesn't merge arrays, favoring the JSON dotfile over what's on disk.
   merge_json: >-
-    jq --slurp --sort-keys '.[0] * .[1]'
-    '{{@@ _dotfile_abs_dst @@}}' '{0}' > '{1}'
+    {{
+        if [ -s '{{@@ _dotfile_abs_dst @@}}' ]; then
+            jq --slurp --sort-keys '.[0] * .[1]' \
+                '{{@@ _dotfile_abs_dst @@}}' '{0}'
+        else
+            cat '{0}'
+        fi
+    }} > '{1}'
 
 variables:
   # These variables are used to tell which display server is in use on the

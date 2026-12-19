@@ -106,4 +106,4 @@ tar --extract --bzip2 --file "$ICONS_ARCH" --directory "$ICONS_PATH"
 # Create icon cache for the newly installed icons
 print_info 'Creating icon themes cache'
 tar --list --bzip2 --file "$ICONS_ARCH" --exclude='*/*' \
-    | xargs --max-lines 1 -I '{}' gtk-update-icon-cache "$ICONS_PATH/{}"
+    | xargs -I '{}' gtk-update-icon-cache "$ICONS_PATH/{}"

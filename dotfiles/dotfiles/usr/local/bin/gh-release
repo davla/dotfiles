@@ -230,7 +230,7 @@ find "$GH_RELEASE_DIR" -maxdepth 2 -mindepth 2 -type d \
         fi
         log_debug "Installed $GITHUB_REPO version is: $INSTALLED_VERSION"
 
-        LATEST_VERSION_JQ_FILTER='first | .tagName'
+        LATEST_VERSION_JQ_FILTER='.[] | select(.isLatest) | .tagName'
         LATEST_VERSION_JQ_FILTER_FILE="$REPO_PATH/latest-release-jq-filter"
         if [ -f "$LATEST_VERSION_JQ_FILTER_FILE" ]; then
             printf 'Use jq filter in %s to retrieve latest release version\n' \

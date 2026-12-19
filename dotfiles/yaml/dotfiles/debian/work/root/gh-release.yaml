@@ -6,12 +6,14 @@
 dotfiles:
 - d_act
 - d_actionlint
+- d_argocd
 - d_bitwarden
 - d_clipcat
 - d_docker-credential-helpers
 - d_freelens
 - d_k9s
 - d_kubelogin
+- d_spacectl
 - d_stern
 - d_yq
 - d_zed

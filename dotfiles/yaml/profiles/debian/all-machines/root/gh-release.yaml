@@ -37,6 +37,9 @@ dotfiles:
   d_actionlint:
     src: usr/local/share/gh-release/rhysd/actionlint
     dst: '{{@@ gh_release_dir @@}}/rhysd/actionlint'
+  d_argocd:
+    src: usr/local/share/gh-release/argoproj/argo-cd
+    dst: '{{@@ gh_release_dir @@}}/argoproj/argo-cd'
   d_bitwarden:
     src: usr/local/share/gh-release/bitwarden/clients
     dst: '{{@@ gh_release_dir @@}}/bitwarden/clients'
@@ -64,6 +67,9 @@ dotfiles:
   d_sheldon:
     src: usr/local/share/gh-release/rossmacarthur/sheldon
     dst: '{{@@ gh_release_dir @@}}/rossmacarthur/sheldon'
+  d_spacectl:
+    src: usr/local/share/gh-release/spacelift-io/spacectl
+    dst: '{{@@ gh_release_dir @@}}/spacelift-io/spacectl'
   d_stern:
     src: usr/local/share/gh-release/stern/stern
     dst: '{{@@ gh_release_dir @@}}/stern/stern'

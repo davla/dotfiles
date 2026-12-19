@@ -52,6 +52,64 @@ cleanup_trap() {
     exit
 }
 
+# This function downloads and installs a binary file .deb file from the assets
+# of a GitHub release.
+#
+# Arguments:
+#   - $1: The GitHub repository that made the release
+#   - $2: The GitHub release tag
+#   - $3: A glob matching the binary release artifact by name
+#   - $4: The path the binary artifact will be written to. Either absolute or
+#         relative to `/usr/local/bin`
+install_github_release_bin() (
+    GITHUB_REPO="$1"
+    RELEASE_TAG="$2"
+    BIN_GLOB="$3"
+    DST_BIN="$4"
+
+    case "$DST_BIN" in
+        /*)
+            ;;
+
+        *)
+            DST_BIN="/usr/local/bin/$DST_BIN"
+            ;;
+    esac
+
+    printf "Download asset '%s' from %s release %s as %s\n" "$BIN_GLOB" \
+        "$GITHUB_REPO" "$RELEASE_TAG" "$DST_BIN" | log_debug
+
+    gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" --clobber \
+        --output "$DST_BIN" --pattern "$BIN_GLOB"
+    chmod +x "$DST_BIN"
+)
+
+# This function downloads and installs a .deb file from the assets of a GitHub
+# release.
+#
+# Arguments:
+#   - $1: The GitHub repository that made the release
+#   - $2: The GitHub release tag
+#   - $3: A glob matching the .deb release artifact by name
+install_github_release_deb() (
+    GITHUB_REPO="$1"
+    RELEASE_TAG="$2"
+    DEB_GLOB="$3"
+
+    PACKAGE_NAME="${GITHUB_REPO##*/}"
+    TMP_DEB="$(mktemp --dry-run "XXX-$PACKAGE_NAME.deb")"
+    # shellcheck disable=SC2064
+    trap "cleanup_trap $TMP_DEB" EXIT INT HUP TERM
+
+    printf "Download .deb archive at '%s' from %s release %s\n" "$DEB_GLOB" \
+        "$GITHUB_REPO" "$RELEASE_TAG" | log_debug
+    gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" \
+        --output "$TMP_DEB" --pattern "$DEB_GLOB"
+
+    log_debug "Install $GITHUB_REPO via .deb archive '$DEB_GLOB'"
+    dpkg --install "$TMP_DEB" | log_debug
+)
+
 # This function downloads a tar archive from the assets of a GitHub release and
 # extracts its content into a directory, stripping any directories in the
 # archive.
@@ -95,30 +153,4 @@ install_github_release_tar() (
             --pattern "$ARCHIVE_GLOB" \
         | tar --extract "$COMPRESS" --directory "$DST_DIR" --no-same-owner \
             --transform 's|.*/||g' --wildcards "$BIN_GLOB"
-)
-
-# This function downloads and installs a .deb file from the assets of a GitHub
-# release.
-#
-# Arguments:
-#   - $1: The GitHub repository that made the release
-#   - $2: The GitHub release tag
-#   - $3: A glob matching the .deb release artifact by name
-install_github_release_deb() (
-    GITHUB_REPO="$1"
-    RELEASE_TAG="$2"
-    DEB_GLOB="$3"
-
-    PACKAGE_NAME="${GITHUB_REPO##*/}"
-    TMP_DEB="$(mktemp --dry-run "XXX-$PACKAGE_NAME.deb")"
-    # shellcheck disable=SC2064
-    trap "cleanup_trap $TMP_DEB" EXIT INT HUP TERM
-
-    printf "Download .deb archive at '%s' from %s release %s\n" "$DEB_GLOB" \
-        "$GITHUB_REPO" "$RELEASE_TAG" | log_debug
-    gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" \
-        --output "$TMP_DEB" --pattern "$DEB_GLOB"
-
-    log_debug "Install $GITHUB_REPO via .deb archive '$DEB_GLOB'"
-    dpkg --install "$TMP_DEB" | log_debug
 )

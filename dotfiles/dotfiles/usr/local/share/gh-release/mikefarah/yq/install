@@ -18,12 +18,6 @@ set -e
 . "{{@@ gh_release_path @@}}"
 
 ########################################
-# Variables
-########################################
-
-EXEC_PATH='/usr/local/bin/yq'
-
-########################################
 # Input processing
 ########################################
 
@@ -35,10 +29,8 @@ RELEASE_TAG="$2"
 ########################################
 
 RELEASE_ASSET_NAME="yq_linux_$(cpu_arch 'amd64')"
-log_debug 'Download and install yq...'
-gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" --clobber \
-    --output "$EXEC_PATH" --pattern "$RELEASE_ASSET_NAME"
-chmod +x "$EXEC_PATH"
+install_github_release_bin "$GITHUB_REPO" "$RELEASE_TAG" \
+    "$RELEASE_ASSET_NAME" 'yq'
 
 yq completion bash | install_bash_completion "$GITHUB_REPO"
 yq completion zsh | install_zsh_completion "$GITHUB_REPO"

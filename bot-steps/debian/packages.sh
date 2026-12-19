@@ -85,7 +85,7 @@ apt-get install --no-install-recommends apt-transport-https autoconf automake \
     libssl-dev linux-doc-7.2 linux-headers-amd64 lua5.4 make mate-polkit mmv \
     mgitstatus moreutils nfs-common nix nyancat p7zip passt pipewire-audio \
     pipewire-jack playerctl podman-docker pycodestyle python3 python3-pip rar \
-    rustup shellcheck sl systemd-cron systemd-tpm thunar-archive-plugin \
+    rsync rustup shellcheck sl systemd-cron systemd-tpm thunar-archive-plugin \
     tk-dev uidmap uni2ascii unrar uuid-runtime vim yad zip
 
 # Installation

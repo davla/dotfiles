@@ -18,23 +18,16 @@ set -e
 . "{{@@ gh_release_path @@}}"
 
 ########################################
-# Variables
-########################################
-
-EXEC_PATH='/usr/local/bin/docker-credential-secretservice'
-
-########################################
 # Input processing
 ########################################
 
 GITHUB_REPO="$1"
+RELEASE_TAG="$2"
 
 ########################################
 # Main
 ########################################
 
 RELEASE_ASSET_NAME="*secretservice*linux*$(cpu_arch 'amd64')"
-log_debug 'Download and install Docker credentials SecretService...'
-gh --repo "$GITHUB_REPO" release download "$RELEASE_TAG" --clobber \
-    --output "$EXEC_PATH" --pattern "$RELEASE_ASSET_NAME"
-chmod +x "$EXEC_PATH"
+install_github_release_bin "$GITHUB_REPO" "$RELEASE_TAG" \
+    "$RELEASE_ASSET_NAME" 'docker-credential-secretservice'

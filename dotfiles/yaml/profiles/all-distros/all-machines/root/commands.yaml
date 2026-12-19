@@ -155,6 +155,10 @@ dotfiles:
     src: usr/local/bin/tree-long
     dst: /usr/local/bin/tree-long
     chmod: 755
+  f_local_bin_volume:
+    src: usr/local/bin/volume
+    dst: /usr/local/bin/volume
+    chmod: 755
   f_local_bin_vpn:
     src: usr/local/bin/{{@@ vpn_bin @@}}
     dst: /usr/local/bin/vpn

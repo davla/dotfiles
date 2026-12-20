@@ -10,7 +10,6 @@ dotfiles:
 - d_clipcat
 - d_docker-credential-helpers
 - d_freelens
-- d_i3-volume
 - d_k9s
 - d_kubelogin
 - d_stern

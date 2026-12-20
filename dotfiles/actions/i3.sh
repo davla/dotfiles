@@ -13,15 +13,11 @@
 print_info 'Install dependencies used in the i3 config file'
 case "$DISTRO" in
     'arch')
-        yay -S --needed i3blocks i3-volume
+        yay -S --needed i3blocks
         ;;
 
     'debian')
         sudo apt-get install --no-install-recommends i3blocks
-        # Use absolute path because `dotdrop` resolves to the python package
-        # binary within `uv run`
-        /usr/local/bin/dotdrop install -U root -p manual
-        gh_release_install i3-volume
         ;;
 esac
 

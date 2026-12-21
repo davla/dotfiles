@@ -1,6 +1,10 @@
 #!/usr/bin/env sh
 
-# Execute IntelliJ IDEA in the background with default parameters
+# Execute IntelliJ IDEA in the background with default parameters, within a
+# devbox shell if defined in the current directory
 
-exec intellij-idea -Dsun.java2d.vulkan.allowExperimental.XToolkit=true "$@" \
+EXEC_CMD='intellij-idea'
+[ -s 'devbox.json' ] && EXEC_CMD="devbox run $EXEC_CMD"
+
+exec $EXEC_CMD -Dsun.java2d.vulkan.allowExperimental.XToolkit=true "$@" \
     > /dev/null 2>&1 &

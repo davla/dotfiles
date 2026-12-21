@@ -69,6 +69,10 @@ dotfiles:
     src: usr/local/bin/active-playerctl
     dst: /usr/local/bin/active-playerctl
     chmod: 755
+  f_local_bin_claude:
+    src: usr/local/bin/claude
+    dst: /usr/local/bin/claude
+    chmod: 755
   f_local_bin_clear-nix:
     src: usr/local/bin/clear-nix
     dst: /usr/local/bin/clear-nix

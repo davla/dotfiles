@@ -1,0 +1,50 @@
+#!/usr/bin/env sh
+
+# This script shims the Claude Code executable for text editors and IDEs.
+#
+# Specifically, it adds a new CLI flag to execute a specific POSIX shell
+# statement. This is necessary because Claude Code terminal sessions in
+# JetBrains IDEs cannot be initialized by arbitrary shell commands. -_-" Only
+# CLI flags to the Claude Code executable can be customized, hence the new
+# custom flag in a shim.
+#
+# {{@@ header() @@}}
+
+{%@@ set claude = non_local_on_path('claude') -@@%}
+
+# Forward to claude if --text-editor is not given
+case "$*" in
+    *--text-editor*)
+        ;;
+
+    *)
+        exec {{@@ claude @@}} "$@"
+        ;;
+esac
+
+# Remove unwanted CLI arguments
+ARGS_TO_CHECK="$#"
+while [ "$ARGS_TO_CHECK" -gt 0 ]; do
+    ARGS_TO_CHECK="$(( ARGS_TO_CHECK - 1 ))"
+    case "$1" in
+        '--text-editor')
+            # Custom flag, not forwarded
+            ;;
+
+        '--session-id')
+            # Incompatible with --continue, not forwarded and value skipped
+            ARGS_TO_CHECK="$(( ARGS_TO_CHECK - 1 ))"
+            shift
+            ;;
+
+        *)
+            # Valid claude CLI argument, forward
+            set -- "$@" "$1"
+            ;;
+    esac
+    shift
+done
+
+# Continue previous session, falling back to a new session if the previous one
+# can't be found
+{{@@ claude @@}} --continue "$@" || {{@@ claude @@}} "$@"

@@ -40,7 +40,7 @@ bindsym {
     $mod+Tab exec $term
     $mod+Shift+Tab exec \
         swaymsg '[$scratchpad_term_criterion] scratchpad show' \
-            || $term --title scratchpad-terminal
+            || $term --title scratchpad-terminal $term_transp
 
     {%@@- if env['MACHINE'] == 'personal' @@%}
 
@@ -51,7 +51,7 @@ bindsym {
     {%@@- endif @@%}
 
     # TUI applications
-    $mod+Shift+e exec $term --title $calc_title --command lua
+    $mod+Shift+e exec $term --title $calc_title --command lua $term_transp
     ctrl+alt+v exec {{@@ tui("clipman pick --print0 --tool CUSTOM \
         --tool-args 'fzf --read0 --no-multi-line'") @@}}
     $mod+space exec id --user | xargs -I '{}' rofi -theme drun.rasi \

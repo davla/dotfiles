@@ -6,6 +6,7 @@
 # Terminal
 
 set $term {{@@ terminal @@}}
+set $term_transp --option 'window.opacity=0.82'
 set $tui_marker tui
 
 # Float sizes

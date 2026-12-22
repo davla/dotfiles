@@ -2,7 +2,7 @@
 
 [colors]
 draw_bold_text_with_bright_colors = true
-transparent_background_colors = true
+transparent_background_colors = false
 
 [colors.bright]
 black = "#686868"
@@ -58,7 +58,7 @@ multiplier = 3
 [window]
 decorations = "none"
 decorations_theme_variant = "None"
-opacity = 0.82
+opacity = 1
 
 [window.class]
 general = "alacritty"

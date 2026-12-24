@@ -21,8 +21,8 @@ print_info 'Install i3'
 case "$DISTRO" in
     'arch')
         yay -S --needed alacritty autorandr dunst gnome-themes-extra hsetroot \
-            i3 i3blocks i3-volume lm-sensors python-docopt python-i3ipc picom \
-            qt5ct rofi thunar xdg-desktop-portal xdg-desktop-portal-gtk
+            i3 i3blocks lm-sensors python-docopt python-i3ipc picom qt5ct \
+            rofi thunar xdg-desktop-portal xdg-desktop-portal-gtk
         ;;
 
     'debian')

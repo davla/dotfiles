@@ -1,0 +1,190 @@
+#!/usr/bin/env sh
+
+# This script performs basic audio volume operations and then sends a system
+# notification containing the current volume state.
+#
+# Configuration values, such as notification expire time and icons, are
+# purposefully hardcoded. They're annoying to implement in POSIX shell and I'll
+# likely be the only one to ever use this script.
+#
+# For more information, read the help message.
+
+HELP_TEXT="
+Perform basic volume operations and send system notification with volume state.
+
+Depends on wpctl (WirePlubmer) and notify-send (libnotify).
+
+Usage:
+    volume [--help|-H]
+    volume down [decrement%] [--sink SINK]
+    volume set value% [--sink SINK]
+    volume toggle-mute [--sink SINK]
+    volume up [increment%] [--sink SINK] [--no-max]
+
+Arguments:
+    down [decrement%]:
+        Lower audio volume by the percent value decrement%.
+        decrement% is given as an integer in the range [0; 100], and it
+        defaults to 5.
+
+    set value%:
+        Set the audio volume to the percent value value%.
+        value% is given as an integer. The range depends on the values allowed
+        by PipeWire for the selected audio sink, which is usually [0; 1000].
+        The maximum audio volume value of 100% is ignored.
+
+    toggle-mute:
+        Toggle the mute state of the audio sink.
+
+    up [increment%]:
+        Increase the audio volume by the percent value increment%.
+        increment% is given as an integer in the range [0; 100], and it
+        defaults to 5.
+        The maximum volume is capped at 100%, unless --no-max is given.
+
+Options:
+    --help, -H:
+        Show this help message.
+
+    --no-max:
+        Allow volume to be increased beyond 100%.
+
+    --sink SINK:
+        The PipeWire audio sink to operate on, as any value wpctl accepts for
+        its ID argument.
+        Optional, if not given the default WirePlumber sink is used
+        (@DEFAULT_AUDIO_SINK@).
+"
+
+set -e
+
+########################################
+# Input parsing
+########################################
+
+AUDIO_SINK='@DEFAULT_AUDIO_SINK@'
+CMD="$1"
+MAX_VOLUME='--limit 1.0'
+VOLUME='5%'
+
+while [ "$#" -gt 0 ]; do
+    case "$(echo "$1" | tr '[:upper:]' '[:lower:]')" in
+        '--help'|'-h')
+            echo "$HELP_TEXT"
+            exit 0
+            ;;
+
+        '--no-max')
+            MAX_VOLUME=''
+            ;;
+
+        '--sink')
+            AUDIO_SINK="$2"
+            shift
+            ;;
+
+        'down'|'up')
+            CMD="$1"
+            case "$2" in
+                -*|'')
+                    # Not delta, move on with parsing
+                    ;;
+
+                *)
+                    VOLUME="$2%"
+                    shift
+                    ;;
+            esac
+            ;;
+
+        'set')
+            CMD="$1"
+            case "$2" in
+                -*|'')
+                    echo >&2 "Expected value%, found '$2'."
+                    exit 63
+                    ;;
+
+                *)
+                    VOLUME="$2%"
+                    shift
+                    ;;
+            esac
+            ;;
+
+        'toggle-mute')
+            CMD="$1"
+            ;;
+
+        *)
+            echo >&2 "Unknown argument: $1"
+            exit 63
+            ;;
+    esac
+    shift
+done
+
+[ -z "$CMD" ] && {
+    echo >&2 'No volume operation given!'
+    exit 63
+}
+
+########################################
+# Main
+########################################
+
+############### Set volume ###############
+
+case "$CMD" in
+    'toggle-mute')
+        wpctl set-mute "$AUDIO_SINK" toggle
+        ;;
+
+    'down'|'set'|'up')
+        case "$CMD" in
+            'down')
+                VOLUME="${VOLUME}-"
+                ;;
+
+            'set')
+                MAX_VOLUME=''
+                ;;
+
+            'up')
+                VOLUME="${VOLUME}+"
+                ;;
+        esac
+
+        # shellcheck disable=SC2086
+        # Word splitting on MAX_VOLUME is intentional
+        wpctl set-volume "$AUDIO_SINK" $MAX_VOLUME "$VOLUME"
+        ;;
+esac
+
+############### Send notification ###############
+
+VOLUME_STATE="$(wpctl get-volume "$AUDIO_SINK")"
+# sed parses floating point volumes [0; 1] to integers, as the shell can't do
+# floating point arithmentic
+VOLUME_LEVEL="$(echo "$VOLUME_STATE" | cut --delimiter ' ' --field 2 \
+    | sed --regexp-extended 's/\.// ; s/^0{1,2}//')"
+
+if echo "$VOLUME_STATE" | grep --ignore-case --quiet 'muted'; then
+    NOTIFICATION_TEXT="Volume muted ($VOLUME_LEVEL%)"
+    ICON_VARIANT='muted-blocking'
+else
+    NOTIFICATION_TEXT="Volume $VOLUME_LEVEL%"
+    if [ "$(( VOLUME_LEVEL > 65 ))" = '1' ]; then
+        ICON_VARIANT='high'
+    elif [ "$(( VOLUME_LEVEL > 32 ))" = '1' ]; then
+        ICON_VARIANT='medium'
+    elif [ "$(( VOLUME_LEVEL > 0 ))" = '1' ]; then
+        ICON_VARIANT='low'
+    else
+        ICON_VARIANT='low-zero'
+    fi
+fi
+
+notify-send --app-name volume --expire-time 1000 \
+    --hint 'string:synchronous:volume' --hint "int:value:$VOLUME_LEVEL" \
+    --icon "audio-volume-$ICON_VARIANT-panel" "$NOTIFICATION_TEXT"

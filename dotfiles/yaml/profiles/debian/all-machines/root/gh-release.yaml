@@ -52,9 +52,6 @@ dotfiles:
   d_freelens:
     src: usr/local/share/gh-release/freelensapp/freelens
     dst: '{{@@ gh_release_dir @@}}/freelensapp/freelens'
-  d_i3-volume:
-    src: usr/local/share/gh-release/hastinbe/i3-volume
-    dst: '{{@@ gh_release_dir @@}}/hastinbe/i3-volume'
   d_k9s:
     src: usr/local/share/gh-release/derailed/k9s
     dst: '{{@@ gh_release_dir @@}}/derailed/k9s'
